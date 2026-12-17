@@ -230,11 +230,14 @@ async function renderReport(slug){
       ${advs.map(a=>`<article class="adv">
         <div class="adv-head">
           <span class="adv-name">${esc(a.name)}</span>
-          <span class="adv-meta">${ar(a.ad_count)} إعلان · أطولهم ${daysLabel(a.longest_days)}${a.creative?' · '+esc(a.creative):''}</span>
+          <span class="adv-meta">${ar(a.ad_count)} إعلان${a.first_date?' · أول ظهور '+esc(a.first_date):''} · أطولهم ${daysLabel(a.longest_days)}${a.creative?' · '+esc(a.creative):''}</span>
         </div>
         <p class="adv-meta" style="margin:6px 0 0">صفحة الهبوط: ${a.landing ? esc(a.landing) : 'مش ظاهرة في الإعلان'}${a.price ? ' · سعره في صورة السعر فوق' : ''}</p>
-        ${(a.ads||[]).map(ad=>`<div class="copy">${esc(ad.copy || '(كوبي فاضي)')}
-          <div class="admeta">بدأ ${esc(ad.started)} · ${daysLabel(ad.days)} · ${ad.video ? 'فيديو' : 'صورة'} · <a href="${esc(ad.url)}" target="_blank" rel="noopener">افتح الإعلان</a></div>
+        ${(a.ads||[]).map(ad=>`<div class="copy">
+          ${ad.img ? `<a class="adshot" href="${esc(ad.url)}" target="_blank" rel="noopener"><img src="${esc(ad.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.style.display='none'"></a>` : ''}
+          ${ad.price ? `<div class="adprice">السعر في الإعلان: ${esc(ad.price)}</div>` : ''}
+          <div class="adtext">${esc(ad.copy || '(كوبي فاضي)')}</div>
+          <div class="admeta">بدأ ${esc(ad.started)} · ${daysLabel(ad.days)} · ${ad.video ? 'فيديو' : 'صورة'} · <a href="${esc(ad.url)}" target="_blank" rel="noopener">افتح الإعلان على فيسبوك</a></div>
         </div>`).join('')}
       </article>`).join('')}
     </div>
