@@ -70,7 +70,7 @@ async function renderLibrary(){
       <h3>${esc(r.title)}</h3>
       <div class="row">
         <div class="cell"><b>${ar(r.advertiser_count || 0)}</b><span>معلن شغالين</span></div>
-        <div class="cell acc"><b>${ar(score)}</b><span>السكور من ${ar(10)}</span></div>
+        <div class="cell acc"><b>${score}</b><span>السكور من ${ar(10)}</span></div>
         <div class="cell date"><b>${esc(r.captured_at || '')}</b><span>تاريخ القراءة</span></div>
       </div>
     </a>`;
@@ -107,11 +107,11 @@ async function renderReport(slug){
   <section class="sec">
     <h2>سكور المنتج</h2>
     <div class="score-card">
-      <div class="score-top"><b>${ar(got.toFixed(1))}</b><span>من ${ar(max)}</span></div>
+      <div class="score-top"><b>${got.toFixed(1)}</b><span>من ${ar(max)}</span></div>
       <p class="score-tone">${tone}</p>
       <ul class="factors">
         ${parts.map(p=>`<li>
-          <span class="pts ${p.pending?'pend':''}">${p.pts==null?'—':ar(p.pts)}</span>
+          <span class="pts ${p.pending?'pend':''}">${p.pts==null?'—':p.pts}</span>
           <span class="fbody"><b>${esc(p.label)}</b><span>${esc(p.text)}</span></span>
         </li>`).join('')}
       </ul>

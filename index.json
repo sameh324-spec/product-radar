@@ -5,16 +5,15 @@
    "title": "هودي قطن ١٠٠٪",
    "query": "هودي قطن",
    "captured_at": "2026-12-17",
-   "advertiser_count": 134,
-   "parsed_ads": 23,
-   "ads_read": 208,
-   "total_results": "~930",
+   "advertiser_count": 229,
+   "ads_read": 546,
+   "total_results": "~950",
    "score_inputs": {
-    "advertisers": 134,
-    "longest_days": 108,
+    "advertisers": 229,
+    "longest_days": 127,
     "price_min": 155,
     "price_max": 1500,
-    "verified_prices": 25
+    "verified_prices": 21
    }
   }
  ]
