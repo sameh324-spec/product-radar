@@ -73,6 +73,7 @@ async function renderLibrary(){
         <div class="cell acc"><b>${score}</b><span>السكور من ${ar(10)}</span></div>
         <div class="cell date"><b>${esc(r.captured_at || '')}</b><span>تاريخ القراءة</span></div>
       </div>
+      <p class="denom">${ar(r.advertiser_count||0)} معلن مختلف من ${ar(r.ads_read||0)} إعلان قريّناه من ${esc(r.total_results||'—')} نتيجة في المكتبة</p>
     </a>`;
   }).join('');
 
@@ -154,7 +155,7 @@ async function renderReport(slug){
     </div>
     <p class="small" style="margin:14px 2px 14px">
       ${ps.gap_warning ? 'المتوسط والوسيط بعيدين عن بعض — في سعر شاذ بيسحب المتوسط، بص للوسيط.' : 'المتوسط والوسيط قريبين، يعني الأرقام مش مسحوبة بسعر شاذ.'}
-      ${ar(ps.unknown)} معلن من غير سعر مقروء، ومش داخلين في الحساب.</p>
+      الأرقام دي محسوبة على ${ar(ps.count)} معلن بس — اللي سعرهم اتقرأ من صفحة المتجر — مش على كل ${ar(r.advertiser_count||0)}. و${ar(ps.unknown)} معلن من غير سعر مقروء ومش داخلين في الحساب.</p>
     <div class="tablewrap">
       <table>
         <thead><tr><th>السعر</th><th>معلنين</th><th>مين</th></tr></thead>

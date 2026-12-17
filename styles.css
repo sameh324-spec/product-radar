@@ -127,3 +127,5 @@ a.acc{color:var(--accent)}
 
 .copy{overflow-wrap:anywhere}
 .names,.adv-meta,.fbody span,.hooks li{overflow-wrap:anywhere}
+
+.denom{margin:14px 0 0;font-size:.78rem;color:var(--muted);line-height:1.6}
