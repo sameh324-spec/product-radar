@@ -17,16 +17,17 @@ async function getJSON(path){
 }
 
 /* ---------------- score ---------------- */
-function scoreParts(inp, margin){
+function scoreParts(inp, margin, svc){
+  const noun = svc ? 'المجال' : 'المنتج';
   const parts=[];
   const n = inp.advertisers || 0;
   const comp = n<=5 ? 1.5 : n<=12 ? 3 : n<=25 ? 2 : 1;
   parts.push({label:'المنافسة', pts:comp, max:3,
-    text:`${ar(n)} معلن شغالين على نفس المنتج — ${n<=5?'السوق لسه صغير والطلب مش متأكد':n<=12?'سوق صحّي: فيه طلب وفيه منافسة':'سوق مزدحم: الطلب متأكد بس المنافسة عالية'}.`});
+    text:`${ar(n)} معلن شغالين على نفس ${noun} — ${n<=5?'السوق لسه صغير والطلب مش متأكد':n<=12?'سوق صحّي: فيه طلب وفيه منافسة':'سوق مزدحم: الطلب متأكد بس المنافسة عالية'}.`});
   const d = inp.longest_days || 0;
   const lon = d>=120 ? 3 : d>=60 ? 2.5 : d>=30 ? 2 : d>=15 ? 1 : 0.5;
   parts.push({label:'طول النشاط', pts:lon, max:3,
-    text:`أطول إعلان شغال ${daysLabel(d)} — ${d>=60?'يعني المنتج بيبيع فعلًا مش تجربة':'لسه جديد، محتاج تشوفه كمان شوية'}.`});
+    text:`أطول إعلان شغال ${daysLabel(d)} — ${d>=60?(svc?'يعني فيه فلوس بتتصرف على الإعلان فعلًا مش تجربة':'يعني المنتج بيبيع فعلًا مش تجربة'):'لسه جديد، محتاج تشوفه كمان شوية'}.`});
   const pmin=inp.price_min, pmax=inp.price_max;
   let spr=0.5, sprText='مفيش أسعار كفاية نقارن بيها.';
   if (pmin && pmax && pmax>0){
@@ -100,11 +101,11 @@ async function renderReport(slug){
   const r = await getJSON(slug + '.json');
   const inp = r.score_inputs || {};
   const m = marginFromStore(r.slug);
-  const {parts, got, max} = scoreParts(inp, m ? m.margin : null);
-  const pct = got/max;
-  const tone = pct >= 0.7 ? 'منتج قوي على الورق — الطلب متأكد والمنافسة محتملة.' : pct >= 0.5 ? 'منتج متوسط — فيه فرصة بس محتاج عرض يميزك.' : 'منتج صعب — المنافسة أو السعر مش في صالحك دلوقتي.';
-
   const isSvc = r.kind === 'service';
+  const {parts, got, max} = scoreParts(inp, m ? m.margin : null, isSvc);
+  const pct = got/max;
+  const tone = pct >= 0.7 ? (isSvc?'مجال قوي على الورق — الطلب متأكد والمنافسة محتملة.':'منتج قوي على الورق — الطلب متأكد والمنافسة محتملة.') : pct >= 0.5 ? (isSvc?'مجال متوسط — فيه فرصة بس محتاج عرض يميزك.':'منتج متوسط — فيه فرصة بس محتاج عرض يميزك.') : (isSvc?'مجال صعب — المنافسة أو السعر مش في صالحك دلوقتي.':'منتج صعب — المنافسة أو السعر مش في صالحك دلوقتي.');
+
   const scoreSec = `
   <section class="sec">
     <h2>${isSvc ? 'سكور المجال' : 'سكور المنتج'}</h2>
