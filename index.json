@@ -15,6 +15,38 @@
     "price_max": 1850,
     "verified_prices": 25
    }
+  },
+  {
+   "slug": "massage-home",
+   "title": "مساج منزلي",
+   "query": "مساج منزلي",
+   "captured_at": "2026-12-18",
+   "advertiser_count": 16,
+   "ads_read": 25,
+   "total_results": "~79",
+   "score_inputs": {
+    "advertisers": 16,
+    "longest_days": 426,
+    "price_min": null,
+    "price_max": null,
+    "verified_prices": 0
+   }
+  },
+  {
+   "slug": "injury-rehab",
+   "title": "جلسات إصابات وتأهيل",
+   "query": "جلسات إصابات",
+   "captured_at": "2026-12-18",
+   "advertiser_count": 97,
+   "ads_read": 161,
+   "total_results": "~340",
+   "score_inputs": {
+    "advertisers": 97,
+    "longest_days": 350,
+    "price_min": 100,
+    "price_max": 280,
+    "verified_prices": 3
+   }
   }
  ]
 }

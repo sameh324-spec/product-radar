@@ -104,9 +104,10 @@ async function renderReport(slug){
   const pct = got/max;
   const tone = pct >= 0.7 ? 'منتج قوي على الورق — الطلب متأكد والمنافسة محتملة.' : pct >= 0.5 ? 'منتج متوسط — فيه فرصة بس محتاج عرض يميزك.' : 'منتج صعب — المنافسة أو السعر مش في صالحك دلوقتي.';
 
+  const isSvc = r.kind === 'service';
   const scoreSec = `
   <section class="sec">
-    <h2>سكور المنتج</h2>
+    <h2>${isSvc ? 'سكور المجال' : 'سكور المنتج'}</h2>
     <div class="score-card">
       <div class="score-top"><b>${got.toFixed(1)}</b><span>من ${ar(max)}</span></div>
       <p class="score-tone">${tone}</p>
@@ -117,8 +118,8 @@ async function renderReport(slug){
         </li>`).join('')}
       </ul>
       <form class="margin-form" data-slug="${esc(r.slug)}">
-        <label>تكلفة القطعة <input type="number" name="cost" min="0" step="1" inputmode="numeric" value="${m?m.cost:''}" placeholder="١٥٠"></label>
-        <label>سعر بيعك <input type="number" name="price" min="0" step="1" inputmode="numeric" value="${m?m.price:''}" placeholder="٣٥٠"></label>
+        <label>${isSvc ? 'تكلفة الجلسة' : 'تكلفة القطعة'} <input type="number" name="cost" min="0" step="1" inputmode="numeric" value="${m?m.cost:''}" placeholder="١٥٠"></label>
+        <label>${isSvc ? 'سعر الجلسة' : 'سعر بيعك'} <input type="number" name="price" min="0" step="1" inputmode="numeric" value="${m?m.price:''}" placeholder="٣٥٠"></label>
         <button type="submit">احسب الهامش</button>
         <p class="hint">الحساب على تليفونك بس — مفيش حاجة بتتبعت لأي مكان.</p>
       </form>
