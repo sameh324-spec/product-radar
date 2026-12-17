@@ -166,6 +166,22 @@ async function renderReport(slug){
     </div>
   </section>` : '';
 
+  const pats = r.patterns || [];
+  const patSec = pats.length ? `
+  <section class="sec">
+    <h2>الأنماط الإعلانية</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>النمط</th><th>إعلانات</th><th>الشكل اللي بيتكرر</th></tr></thead>
+        <tbody>${pats.map(p=>`<tr>
+          <td><b>${esc(p.label)}</b></td>
+          <td class="num">${ar(p.count)}</td>
+          <td class="names">${esc(p.example)}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>
+  </section>` : '';
+
   const segs = (r.segments||[]);
   const segSec = segs.length ? `
   <section class="sec">
@@ -176,7 +192,7 @@ async function renderReport(slug){
         <tbody>${segs.map(s=>`<tr>
           <td><b>${esc(s.label)}</b></td>
           <td class="num">${ar(s.advertisers)}</td>
-          <td class="names">${(s.top||[]).map(t=>esc(t.name)+' · '+daysLabel(t.days)).join('<br>')}</td>
+          <td class="names">${(s.top||[]).map(t=>esc(t.name)+' · '+daysLabel(t.days)).join('<br>') || '—'}</td>
         </tr>`).join('')}</tbody>
       </table>
     </div>
@@ -203,7 +219,11 @@ async function renderReport(slug){
   </section>` : '';
 
   const advs = r.advertisers || [];
-  const advSec = `
+  const advSec = r.patterns_only && !advs.length ? `
+  <section class="sec">
+    <h2>المعلنين والنصوص واللينكات</h2>
+    <div class="note">الصفحة دي فيها الأنماط والأرقام بس. أسماء المعلنين ونصوص إعلاناتهم ولينك كل إعلان موجودة في الشيت الخاص، مش على صفحة مفتوحة لأي حد.</div>
+  </section>` : `
   <section class="sec">
     <h2>كروت المعلنين <span class="count">${ar(advs.length)}</span></h2>
     <div class="advs">
@@ -235,6 +255,7 @@ async function renderReport(slug){
     ${scoreSec}
     ${marketSec}
     ${priceSec}
+    ${patSec}
     ${segSec}
     ${hookSec}
     ${advSec}
