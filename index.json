@@ -30,7 +30,12 @@
     "price_min": null,
     "price_max": null,
     "verified_prices": 0
-   }
+   },
+   "filtered_ads": 17,
+   "filtered_pages": 16,
+   "raw_ads_read": 25,
+   "library_estimate": "~٧٩",
+   "unit": "إعلان خدمة"
   },
   {
    "slug": "injury-rehab",
@@ -46,7 +51,12 @@
     "price_min": 100,
     "price_max": 280,
     "verified_prices": 3
-   }
+   },
+   "filtered_ads": 138,
+   "filtered_pages": 97,
+   "raw_ads_read": 161,
+   "library_estimate": "~٣٤٠",
+   "unit": "إعلان"
   }
  ]
 }

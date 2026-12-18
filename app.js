@@ -66,15 +66,21 @@ async function renderLibrary(){
     const inp = r.score_inputs || {};
     const sc = scoreParts(inp, null);
     const score = r.score_inputs ? sc.got.toFixed(1) : '-'
+    const stage = r.filtered_ads
+      ? `<b>${ar(r.filtered_ads)}</b><span>${esc(r.unit||'إعلان')} من ${ar(r.filtered_pages||r.advertiser_count||0)} صفحة</span>`
+      : `<b>${ar(r.advertiser_count || 0)}</b><span>معلن شغالين</span>`;
+    const denom = r.filtered_ads
+      ? `${ar(r.filtered_pages||0)} صفحة معلن · ${ar(r.raw_ads_read||0)} إعلان اتقرا خام قبل الفلترة · ${esc(r.library_estimate||r.total_results||'—')} نتيجة تقدير فيسبوك من البحث`
+      : `${ar(r.advertiser_count||0)} معلن مختلف من ${ar(r.ads_read||0)} إعلان قريّناه من ${esc(r.total_results||'—')} نتيجة في المكتبة`;
     return `
     <a class="pcard" href="#/r/${esc(r.slug)}">
       <h3>${esc(r.title)}</h3>
       <div class="row">
-        <div class="cell"><b>${ar(r.advertiser_count || 0)}</b><span>معلن شغالين</span></div>
+        <div class="cell">${stage}</div>
         <div class="cell acc"><b>${score}</b><span>السكور من ${ar(10)}</span></div>
         <div class="cell date"><b>${esc(r.captured_at || '')}</b><span>تاريخ القراءة</span></div>
       </div>
-      <p class="denom">${ar(r.advertiser_count||0)} معلن مختلف من ${ar(r.ads_read||0)} إعلان قريّناه من ${esc(r.total_results||'—')} نتيجة في المكتبة</p>
+      <p class="denom">${denom}</p>
     </a>`;
   }).join('');
 
@@ -148,7 +154,17 @@ async function renderReport(slug){
     </div>
   </section>`;
 
-  const marketSec = `
+  const marketSec = r.filtered_ads ? `
+  <section class="sec">
+    <h2>أرقام السوق</h2>
+    <div class="stats">
+      <div class="stat"><b>${ar(r.filtered_ads)}</b><span>${esc(r.unit||'إعلان')} بعد الفلترة</span></div>
+      <div class="stat"><b>${ar(r.filtered_pages||r.advertiser_count||0)}</b><span>صفحة معلن</span></div>
+      <div class="stat"><b>${ar(inp.longest_days||0)}</b><span>يوم أطول إعلان شغال</span></div>
+      <div class="stat"><b>${esc(r.captured_at||'')}</b><span>تاريخ القراءة</span></div>
+    </div>
+    <p class="small" style="margin:14px 2px 0">اتقرا خام ${ar(r.raw_ads_read||0)} إعلان قبل الفلترة · ${esc(r.library_estimate||r.total_results||'—')} نتيجة تقدير فيسبوك من البحث</p>
+  </section>` : `
   <section class="sec">
     <h2>أرقام السوق</h2>
     <div class="stats">
