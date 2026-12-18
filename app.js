@@ -106,6 +106,27 @@ async function renderReport(slug){
   const pct = got/max;
   const tone = pct >= 0.7 ? (isSvc?'مجال قوي على الورق — الطلب متأكد والمنافسة محتملة.':'منتج قوي على الورق — الطلب متأكد والمنافسة محتملة.') : pct >= 0.5 ? (isSvc?'مجال متوسط — فيه فرصة بس محتاج عرض يميزك.':'منتج متوسط — فيه فرصة بس محتاج عرض يميزك.') : (isSvc?'مجال صعب — المنافسة أو السعر مش في صالحك دلوقتي.':'منتج صعب — المنافسة أو السعر مش في صالحك دلوقتي.');
 
+  const longest = r.longest || [];
+  const longestSec = longest.length ? `
+  <section class="sec">
+    <h2>أطول إعلان شغال</h2>
+    <div class="score-card">
+      <div class="score-top"><b>${ar(longest[0].days)}</b><span>يوم شغال</span></div>
+      <p class="score-tone"><b>${esc(longest[0].page)}</b><br>بدأ ${esc(longest[0].started)} · <a class="acc" href="${esc(longest[0].url)}" target="_blank" rel="noopener">افتح الإعلان على فيسبوك</a></p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>أقدم ٥ إعلانات</th><th>البداية</th><th>أيام</th><th></th></tr></thead>
+          <tbody>${longest.map(x=>`<tr>
+            <td><b>${esc(x.page)}</b></td>
+            <td class="num">${esc(x.started)}</td>
+            <td class="num">${ar(x.days)}</td>
+            <td><a class="acc" href="${esc(x.url)}" target="_blank" rel="noopener">افتح</a></td>
+          </tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </div>
+  </section>` : '';
+
   const scoreSec = `
   <section class="sec">
     <h2>${isSvc ? 'سكور المجال' : 'سكور المنتج'}</h2>
@@ -255,6 +276,7 @@ async function renderReport(slug){
       <h1>${esc(r.title)}</h1>
       <p>بحث «${esc(r.query)}» · ${esc(r.market)} · ${ar(r.advertiser_count||0)} معلن · اتجمع ${esc(r.captured_at)}</p>
     </div>
+    ${longestSec}
     ${scoreSec}
     ${marketSec}
     ${priceSec}
