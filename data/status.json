@@ -1,7 +1,7 @@
 {
  "job_id": "job-mxts77ix",
  "status": "ready",
- "updated_at": "2026-12-19T04:30:00+02:00",
+ "updated_at": "2026-12-19T08:15:00+02:00",
  "path": "data/status/job-mxts77ix.json",
  "note": "مؤشر على أحدث طلب — كل طلب ليه ملفه في data/status/<job_id>.json"
 }
