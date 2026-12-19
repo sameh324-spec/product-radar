@@ -196,7 +196,7 @@ const JOB_KEY = 'radar-job-v1';
 function jobState(){ try { return JSON.parse(localStorage.getItem(JOB_KEY) || 'null'); } catch(e){ return null; } }
 function setJobState(j){ localStorage.setItem(JOB_KEY, JSON.stringify(j)); renderStatus(); }
 
-const BUILD = 'v5';
+const BUILD = 'v6';
 function bust(u){ return u + (u.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(); }
 async function fetchJSON(u){
   try {
