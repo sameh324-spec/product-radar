@@ -20,7 +20,7 @@ h1 span{color:var(--mut);font-weight:600;font-size:.95rem}
 .imgbtn:active{border-color:var(--acc)}
 .note{background:var(--acc-soft);border:1px solid #164e5a;color:#bdeef7;border-radius:12px;padding:10px 12px;font-size:.8rem;margin:0 0 10px}
 .note img{display:block;max-width:120px;border-radius:8px;margin-top:8px}
-.hidden{display:none}
+.hidden{display:none !important}
 
 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -82,3 +82,13 @@ h1 span{color:var(--mut);font-weight:600;font-size:.95rem}
   .kpis{grid-template-columns:repeat(4,1fr)}
   .kpi b{font-size:1.9rem}
 }
+
+.reqbar{display:flex;gap:8px;margin:0 0 10px}
+.reqbar button{flex:1;background:#182130;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px;font-size:.82rem}
+.reqbar button.main{background:var(--acc);color:#04222a;border-color:var(--acc);font-weight:700}
+.status{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:.8rem}
+.status b{color:var(--acc)}
+.status .st{display:inline-block;border-radius:8px;padding:2px 9px;font-size:.7rem;background:#182130;color:var(--mut)}
+.status .st.ready{background:#0e2b33;color:var(--acc)}
+.status .st.pending{background:#2b2413;color:var(--warn)}
+.status .st.error{background:#2b1616;color:#fca5a5}

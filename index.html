@@ -25,6 +25,13 @@
   </div>
   <div id="imgNote" class="note hidden"></div>
 
+  <div class="reqbar">
+    <button id="newReq" class="main" type="button">طلب بحث جديد</button>
+    <button id="exportBtn" type="button">تصدير CSV</button>
+    <button id="exportJson" type="button">تصدير JSON</button>
+  </div>
+  <div id="statusBox"></div>
+
   <div id="chips" class="chips"></div>
 
   <div class="filters">
@@ -63,6 +70,24 @@
       <button id="closeModal" class="ghost">إلغاء</button>
     </div>
     <p id="importErr" class="err"></p>
+  </div>
+</div>
+
+<div id="reqModal" class="modal hidden">
+  <div class="sheet">
+    <h2>طلب بحث جديد</h2>
+    <p class="sub">اكتب اسم المنتج. الطلب بيتسجل كـ job ويرجعلك في الشات للتأكيد قبل أي بحث حقيقي.</p>
+    <input id="reqName" type="text" placeholder="اسم المنتج" style="width:100%;margin-top:10px;background:#0f141c;border:1px solid #1f2a37;border-radius:12px;padding:12px;color:#e8eef6;font-family:inherit">
+    <div class="row" style="margin-top:10px">
+      <label class="file"><input id="reqMeta" type="checkbox" checked> فيسبوك</label>
+      <label class="file"><input id="reqTik" type="checkbox"> تيك توك</label>
+      <label class="file">الدولة: مصر (EG)</label>
+    </div>
+    <div class="row">
+      <button id="sendReq" class="primary">سجّل الطلب</button>
+      <button id="closeReq" class="ghost">إلغاء</button>
+    </div>
+    <p id="reqOut" class="err"></p>
   </div>
 </div>
 

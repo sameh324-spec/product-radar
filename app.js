@@ -188,3 +188,68 @@ $('#useImport').onclick = () => {
 };
 
 boot();
+
+/* ---------- job sync (requests / results / status) ---------- */
+const REPO = 'sameh324-spec/product-radar';
+const JOB_KEY = 'radar-job-v1';
+
+function jobState(){ try { return JSON.parse(localStorage.getItem(JOB_KEY) || 'null'); } catch(e){ return null; } }
+function setJobState(j){ localStorage.setItem(JOB_KEY, JSON.stringify(j)); renderStatus(); }
+
+async function renderStatus(){
+  const box = document.getElementById('statusBox');
+  const job = jobState();
+  if (!job){ box.innerHTML = ''; return; }
+  let st = {status:'pending'};
+  try { st = await (await fetch('data/status.json', {cache:'no-store'})).json(); } catch(e){}
+  const s = (st && st.status) || 'pending';
+  box.innerHTML = `<div class="status">
+    <div>طلبك: <b>${esc(job.name)}</b> · ${esc(job.platforms.join(' + '))} · ${esc(job.country)}
+    <span class="st ${esc(s)}">${esc(s==='ready'?'جاهز':s==='searching'?'بيدور':s==='processing'?'بيتجهز':s==='error'?'خطأ':'مستني')}</span></div>
+    <div style="margin-top:6px;color:#8b9bb0">job_id: ${esc(job.id)}${st.updated_at ? ' · آخر تحديث '+esc(st.updated_at) : ''}</div>
+  </div>`;
+  if (s === 'ready') await loadResults();
+}
+
+async function loadResults(){
+  try{
+    const r = await (await fetch('data/results.json', {cache:'no-store'})).json();
+    const arr = Array.isArray(r) ? r : (r && r.advertisers) || [];
+    if (Array.isArray(arr) && arr.length){
+      CUR = {slug:'job', title:'نتيجة البحث', note:'نتيجة الطلب '+((r && r.job_id)||'')+' · '+((r && r.product)||'')};
+      DATA = arr; Q=''; document.getElementById('q').value=''; renderChips(); render();
+    }
+  }catch(e){}
+}
+
+document.getElementById('newReq').onclick = () => { document.getElementById('reqModal').classList.remove('hidden'); document.getElementById('reqOut').textContent=''; };
+document.getElementById('closeReq').onclick = () => document.getElementById('reqModal').classList.add('hidden');
+document.getElementById('sendReq').onclick = () => {
+  const name = (document.getElementById('reqName').value || '').trim();
+  if (!name){ document.getElementById('reqOut').textContent = 'اكتب اسم المنتج الأول'; return; }
+  const platforms = [];
+  if (document.getElementById('reqMeta').checked) platforms.push('meta');
+  if (document.getElementById('reqTik').checked) platforms.push('tiktok');
+  if (!platforms.length){ document.getElementById('reqOut').textContent = 'اختار منصة واحدة على الأقل'; return; }
+  const job = {id:'job-'+Date.now().toString(36), name, platforms, country:'EG', created_at:new Date().toISOString(), status:'pending'};
+  setJobState(job);
+  const title = encodeURIComponent('[AD-SEARCH] ' + name);
+  const body = encodeURIComponent('job_id: ' + job.id + '\nproduct: ' + name + '\nplatforms: ' + platforms.join(', ') + '\ncountry: EG\nstatus: pending');
+  document.getElementById('reqOut').innerHTML = 'الطلب اتسجل على الجهاز. <a class="link" target="_blank" rel="noopener" href="https://github.com/'+REPO+'/issues/new?title='+title+'&body='+body+'">افتح الـ issue</a> عشان يوصل للـ Agent — أو ابعته في الشات.';
+};
+
+function download(name, text, type){
+  const b = new Blob([text], {type});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+}
+function csvCell(v){ const s = String(v==null?'':v).replace(/"/g,'""'); return '"'+s+'"'; }
+document.getElementById('exportJson').onclick = () => download('radar-'+(CUR?CUR.slug:'data')+'.json', JSON.stringify(filtered(), null, 1), 'application/json');
+document.getElementById('exportBtn').onclick = () => {
+  const rows = [['advertiser','platform','adsCount','longestRunDays','priceEGP','landingUrl','ad_text','ad_hook','hookType','catalog','audience','daysRunning','ad_priceEGP']];
+  filtered().forEach(a => (a.ads||[]).forEach(ad => rows.push([a.name, a.platform||'meta', (a.ads||[]).length||a.adsCount||0, a.longestRunDays||0, a.priceEGP==null?'غير متاح':a.priceEGP, a.landingUrl||'غير متاح', ad.text||'', ad.hook||'', ad.hookType||'', ad.catalog||'', ad.audience||'', ad.daysRunning||0, ad.priceEGP==null?'غير متاح':ad.priceEGP])));
+  download('radar-'+(CUR?CUR.slug:'data')+'.csv', '\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\n'), 'text/csv');
+};
+renderStatus();
+setInterval(renderStatus, 30000);
