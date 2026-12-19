@@ -3,19 +3,69 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>رادار المنتجات — تقارير إعلانات مصر</title>
-<meta name="theme-color" content="#ffffff">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=13">
+<title>رادار الإعلانات — مصر</title>
+<meta name="theme-color" content="#0b0f14">
+<link rel="stylesheet" href="styles.css?v=1">
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="#/">رادار المنتجات</a>
-  <span class="brand-sub">مين شغال على المنتج في مصر دلوقتي</span>
+<header class="top">
+  <div class="top-row">
+    <h1>رادار الإعلانات <span>— مصر</span></h1>
+    <button id="importBtn" class="ghost" type="button">استيراد JSON</button>
+  </div>
+  <p class="sub">إعلانات فيسبوك وتيك توك الشغالة دلوقتي، بأرقام من المكتبة نفسها</p>
 </header>
-<main id="app" class="wrap"><p class="loading">بتحمّل…</p></main>
-<footer class="foot">by Sameh Zidan · الداتا من مكتبة إعلانات ميتا العامة</footer>
-<script src="app.js?v=13"></script>
+
+<main class="wrap">
+  <div class="searchrow">
+    <input id="q" type="search" placeholder="اكتب اسم المنتج…" autocomplete="off">
+    <label class="imgbtn" for="img">صورة المنتج
+      <input id="img" type="file" accept="image/*" hidden>
+    </label>
+  </div>
+  <div id="imgNote" class="note hidden"></div>
+
+  <div id="chips" class="chips"></div>
+
+  <div class="filters">
+    <div class="seg" id="platform">
+      <button class="on" data-p="all">الكل</button>
+      <button data-p="meta">فيسبوك</button>
+      <button data-p="tiktok">تيك توك</button>
+    </div>
+    <select id="sort">
+      <option value="days">أطول مدة تشغيل</option>
+      <option value="price">أعلى سعر</option>
+      <option value="ads">أكثر عدد إعلانات</option>
+    </select>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <nav class="tabs" id="tabs">
+    <button class="on" data-t="adv">دليل المعلنين</button>
+    <button data-t="cat">الكتالوجات</button>
+    <button data-t="hooks">مكتبة الهوكس</button>
+  </nav>
+
+  <section id="panel"></section>
+  <p class="footnote" id="footnote"></p>
+</main>
+
+<div id="modal" class="modal hidden">
+  <div class="sheet">
+    <h2>استيراد داتا جديدة</h2>
+    <p class="sub">الصق مصفوفة JSON بنفس الهيكل، أو اختار ملف. الداتا بتتحفظ على الجهاز بس.</p>
+    <textarea id="jsonBox" rows="8" placeholder='[{"name":"...","platform":"meta","status":"active","adsCount":1,"longestRunDays":10,"priceEGP":null,"landingUrl":"","ads":[]}]'></textarea>
+    <div class="row">
+      <label class="file">اختار ملف<input id="jsonFile" type="file" accept=".json,application/json" hidden></label>
+      <button id="useImport" class="primary">استخدم الداتا</button>
+      <button id="closeModal" class="ghost">إلغاء</button>
+    </div>
+    <p id="importErr" class="err"></p>
+  </div>
+</div>
+
+<script src="app.js?v=1"></script>
 </body>
 </html>

@@ -1,0 +1,44 @@
+[
+ {
+  "slug": "hoodie",
+  "title": "هودي قطن ١٠٠٪",
+  "file": "data/hoodie.json",
+  "captured": "2026-12-17",
+  "note": "مكتبة إعلانات ميتا — مصر · 546 إعلان مقروء من ~950 نتيجة"
+ },
+ {
+  "slug": "perfumes",
+  "title": "عطور",
+  "file": "data/perfumes.json",
+  "captured": "2026-12-18",
+  "note": "مكتبة إعلانات ميتا — مصر · 644 إعلان مقروء"
+ },
+ {
+  "slug": "clothes",
+  "title": "ملابس",
+  "file": "data/clothes.json",
+  "captured": "2026-12-18",
+  "note": "مكتبة إعلانات ميتا — مصر · 437 إعلان مقروء"
+ },
+ {
+  "slug": "bags",
+  "title": "شنط",
+  "file": "data/bags.json",
+  "captured": "2026-12-18",
+  "note": "مكتبة إعلانات ميتا — مصر · 333 إعلان مقروء"
+ },
+ {
+  "slug": "shoes",
+  "title": "أحذية",
+  "file": "data/shoes.json",
+  "captured": "2026-12-18",
+  "note": "مكتبة إعلانات ميتا — مصر · 436 إعلان مقروء"
+ },
+ {
+  "slug": "winter",
+  "title": "شتوي",
+  "file": "data/winter.json",
+  "captured": "2026-12-18",
+  "note": "بلوفرات + جواكت · 589 إعلان مقروء"
+ }
+]
