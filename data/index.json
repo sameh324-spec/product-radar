@@ -40,5 +40,19 @@
   "file": "data/winter.json",
   "captured": "2026-12-18",
   "note": "بلوفرات + جواكت · 589 إعلان مقروء"
+ },
+ {
+  "slug": "massage",
+  "title": "مساج منزلي",
+  "file": "data/massage.json",
+  "captured": "2026-12-16",
+  "note": "مكتبة إعلانات ميتا — مصر · بحث خدمات مساج"
+ },
+ {
+  "slug": "injury",
+  "title": "تأهيل وإصابات",
+  "file": "data/injury.json",
+  "captured": "2026-12-16",
+  "note": "مكتبة إعلانات ميتا — مصر · بحث مراكز تأهيل"
  }
 ]
