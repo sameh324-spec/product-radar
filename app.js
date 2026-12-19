@@ -7,7 +7,7 @@ let INDEX = [], CUR = null, DATA = [], Q = '', PLAT = 'all', SORT = 'days', TAB 
 const IMPORT_KEY = 'radar-import-v1';
 
 async function boot(){
-  try{ INDEX = await (await fetch('data/index.json', {cache:'no-cache'})).json(); }catch(e){ INDEX = []; }
+  try{ INDEX = await fetchJSON('data/index.json') || []; }catch(e){ INDEX = []; }
   renderChips();
   const imported = localStorage.getItem(IMPORT_KEY);
   if (imported) { CUR = {slug:'import', title:'داتا مستوردة', note:'داتا محفوظة على الجهاز من استيراد يدوي'}; DATA = JSON.parse(imported); }
@@ -196,8 +196,21 @@ const JOB_KEY = 'radar-job-v1';
 function jobState(){ try { return JSON.parse(localStorage.getItem(JOB_KEY) || 'null'); } catch(e){ return null; } }
 function setJobState(j){ localStorage.setItem(JOB_KEY, JSON.stringify(j)); renderStatus(); }
 
+const BUILD = 'v5';
+function bust(u){ return u + (u.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(); }
 async function fetchJSON(u){
-  try { const r = await fetch(u, {cache:'no-store'}); if (!r.ok) return null; return await r.json(); } catch(e){ return null; }
+  try {
+    const r = await fetch(bust(u), {cache:'no-store'});
+    if (!r.ok) return null;
+    return await r.json();
+  } catch(e){ return null; }
+}
+function fmtTime(s){
+  if (!s) return '';
+  const d = new Date(s);
+  if (isNaN(d.getTime())) return s;
+  const p = n => String(n).padStart(2,'0');
+  return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' · '+p(d.getHours())+':'+p(d.getMinutes());
 }
 
 async function jobStatus(job){
@@ -207,7 +220,10 @@ async function jobStatus(job){
   return (ptr && ptr.job_id === job.id) ? ptr : {status:'pending'};
 }
 
-async function renderStatus(){
+let statusTimer = null, loadedJob = null, readyStamp = null;
+
+async function renderStatus(force){
+  clearTimeout(statusTimer);
   const box = document.getElementById('statusBox');
   const job = jobState();
   if (!job){ box.innerHTML = ''; return; }
@@ -215,10 +231,22 @@ async function renderStatus(){
   const s = (st && st.status) || 'pending';
   box.innerHTML = `<div class="status">
     <div>طلبك: <b>${esc(job.name)}</b> · ${esc(job.platforms.join(' + '))} · ${esc(job.country)}
-    <span class="st ${esc(s)}">${esc(s==='ready'?'جاهز':s==='searching'?'بيدور':s==='processing'?'بيتجهز':s==='error'?'خطأ':'مستني')}</span></div>
-    <div style="margin-top:6px;color:#8b9bb0">job_id: ${esc(job.id)}${st.updated_at ? ' · آخر تحديث '+esc(st.updated_at) : ''}${st.note ? ' · '+esc(st.note) : ''}</div>
+    <span class="st ${esc(s)}">${esc(s==='ready'?'جاهز':s==='searching'?'بيدور':s==='processing'?'بيتجهز':s==='error'?'خطأ':'مستني')}</span>
+    <button class="mini" id="jobRefresh" type="button">تحديث</button></div>
+    <div style="margin-top:6px;color:#8b9bb0">job_id: ${esc(job.id)}${st.updated_at ? ' · آخر تحديث '+esc(fmtTime(st.updated_at)) : ''}${st.note ? ' · '+esc(st.note) : ''}</div>
   </div>`;
-  if (s === 'ready') await loadResults(job.id);
+  const btn = document.getElementById('jobRefresh');
+  if (btn) btn.onclick = async () => { btn.textContent = 'بنحدّث…'; await renderStatus(true); };
+  if (s === 'ready'){
+    const stamp = st.updated_at || '';
+    if (force || loadedJob !== job.id || readyStamp !== stamp){
+      loadedJob = job.id; readyStamp = stamp;
+      await loadResults(job.id);
+    }
+    statusTimer = setTimeout(renderStatus, 60000);
+  } else {
+    statusTimer = setTimeout(renderStatus, 20000);
+  }
 }
 
 async function loadResults(jobId){
@@ -230,6 +258,8 @@ async function loadResults(jobId){
   if (Array.isArray(arr) && arr.length){
     CUR = {slug:'job', title:'نتيجة البحث', note:'نتيجة الطلب '+((r && r.job_id)||'')+' · '+((r && r.product)||'')};
     DATA = arr; Q=''; document.getElementById('q').value=''; renderChips(); render();
+    const b = document.getElementById('build');
+    if (b) b.textContent = 'نسخة الواجهة '+BUILD+' · نتيجة '+(r.keyword||r.product||'')+' — سحب '+(fmtTime(r.captured_at)||'غير متاح')+' · '+(arr.length)+' معلن';
   }
 }
 
@@ -263,4 +293,3 @@ document.getElementById('exportBtn').onclick = () => {
   download('radar-'+(CUR?CUR.slug:'data')+'.csv', '\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\n'), 'text/csv');
 };
 renderStatus();
-setInterval(renderStatus, 30000);
