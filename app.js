@@ -10,6 +10,11 @@ async function boot(){
   try{ INDEX = await fetchJSON('data/index.json') || []; }catch(e){ INDEX = []; }
   renderChips();
   const imported = localStorage.getItem(IMPORT_KEY);
+  const job = jobState();
+  if (job){
+    const st = await jobStatus(job);
+    if (st && st.status === 'ready'){ await loadResults(job.id); return; }
+  }
   if (imported) { CUR = {slug:'import', title:'داتا مستوردة', note:'داتا محفوظة على الجهاز من استيراد يدوي'}; DATA = JSON.parse(imported); }
   else if (INDEX.length) await loadSet(INDEX[0].slug);
   render();
@@ -187,7 +192,6 @@ $('#useImport').onclick = () => {
   }catch(err){ $('#importErr').textContent = 'JSON مش سليم: ' + err.message; }
 };
 
-boot();
 
 /* ---------- job sync (requests / results / status) ---------- */
 const REPO = 'sameh324-spec/product-radar';
@@ -196,7 +200,7 @@ const JOB_KEY = 'radar-job-v1';
 function jobState(){ try { return JSON.parse(localStorage.getItem(JOB_KEY) || 'null'); } catch(e){ return null; } }
 function setJobState(j){ localStorage.setItem(JOB_KEY, JSON.stringify(j)); renderStatus(); }
 
-const BUILD = 'v7';
+const BUILD = 'v8';
 function bust(u){ return u + (u.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(); }
 async function fetchJSON(u){
   try {
@@ -292,4 +296,4 @@ document.getElementById('exportBtn').onclick = () => {
   filtered().forEach(a => (a.ads||[]).forEach(ad => rows.push([a.name, a.platform||'meta', (a.ads||[]).length||a.adsCount||0, a.longestRunDays||0, a.priceEGP==null?'غير متاح':a.priceEGP, a.landingUrl||'غير متاح', ad.text||'', ad.hook||'', ad.hookType||'', ad.catalog||'', ad.audience||'', ad.daysRunning||0, ad.priceEGP==null?'غير متاح':ad.priceEGP])));
   download('radar-'+(CUR?CUR.slug:'data')+'.csv', '\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\n'), 'text/csv');
 };
-renderStatus();
+(async () => { await boot(); await renderStatus(); })();
