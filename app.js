@@ -196,30 +196,41 @@ const JOB_KEY = 'radar-job-v1';
 function jobState(){ try { return JSON.parse(localStorage.getItem(JOB_KEY) || 'null'); } catch(e){ return null; } }
 function setJobState(j){ localStorage.setItem(JOB_KEY, JSON.stringify(j)); renderStatus(); }
 
+async function fetchJSON(u){
+  try { const r = await fetch(u, {cache:'no-store'}); if (!r.ok) return null; return await r.json(); } catch(e){ return null; }
+}
+
+async function jobStatus(job){
+  const per = await fetchJSON('data/status/' + encodeURIComponent(job.id) + '.json');
+  if (per && per.status) return per;
+  const ptr = await fetchJSON('data/status.json');
+  return (ptr && ptr.job_id === job.id) ? ptr : {status:'pending'};
+}
+
 async function renderStatus(){
   const box = document.getElementById('statusBox');
   const job = jobState();
   if (!job){ box.innerHTML = ''; return; }
-  let st = {status:'pending'};
-  try { st = await (await fetch('data/status.json', {cache:'no-store'})).json(); } catch(e){}
+  const st = await jobStatus(job);
   const s = (st && st.status) || 'pending';
   box.innerHTML = `<div class="status">
     <div>طلبك: <b>${esc(job.name)}</b> · ${esc(job.platforms.join(' + '))} · ${esc(job.country)}
     <span class="st ${esc(s)}">${esc(s==='ready'?'جاهز':s==='searching'?'بيدور':s==='processing'?'بيتجهز':s==='error'?'خطأ':'مستني')}</span></div>
-    <div style="margin-top:6px;color:#8b9bb0">job_id: ${esc(job.id)}${st.updated_at ? ' · آخر تحديث '+esc(st.updated_at) : ''}</div>
+    <div style="margin-top:6px;color:#8b9bb0">job_id: ${esc(job.id)}${st.updated_at ? ' · آخر تحديث '+esc(st.updated_at) : ''}${st.note ? ' · '+esc(st.note) : ''}</div>
   </div>`;
-  if (s === 'ready') await loadResults();
+  if (s === 'ready') await loadResults(job.id);
 }
 
-async function loadResults(){
-  try{
-    const r = await (await fetch('data/results.json', {cache:'no-store'})).json();
-    const arr = Array.isArray(r) ? r : (r && r.advertisers) || [];
-    if (Array.isArray(arr) && arr.length){
-      CUR = {slug:'job', title:'نتيجة البحث', note:'نتيجة الطلب '+((r && r.job_id)||'')+' · '+((r && r.product)||'')};
-      DATA = arr; Q=''; document.getElementById('q').value=''; renderChips(); render();
-    }
-  }catch(e){}
+async function loadResults(jobId){
+  const id = jobId || (jobState()||{}).id || '';
+  let r = id ? await fetchJSON('data/results/' + encodeURIComponent(id) + '.json') : null;
+  if (!r || !(Array.isArray(r) ? r.length : (r.advertisers || []).length)) r = await fetchJSON('data/results.json');
+  if (!r) return;
+  const arr = Array.isArray(r) ? r : (r && r.advertisers) || [];
+  if (Array.isArray(arr) && arr.length){
+    CUR = {slug:'job', title:'نتيجة البحث', note:'نتيجة الطلب '+((r && r.job_id)||'')+' · '+((r && r.product)||'')};
+    DATA = arr; Q=''; document.getElementById('q').value=''; renderChips(); render();
+  }
 }
 
 document.getElementById('newReq').onclick = () => { document.getElementById('reqModal').classList.remove('hidden'); document.getElementById('reqOut').textContent=''; };
